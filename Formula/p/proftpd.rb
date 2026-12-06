@@ -84,16 +84,14 @@ class Proftpd < Formula
       PidFile         #{testpath}/proftpd.pid
     CONF
 
-    pid = spawn sbin/"proftpd", "--config", testpath/"proftpd.conf", "--nodaemon"
-    sleep 2
-    output = pipe_output(
-      "#{formula_opt_bin("inetutils")}/ftp --no-login --no-prompt --verbose",
-      "open 127.0.0.1 #{port}\nuser anonymous anonymous\nquit\n",
-      0,
-    )
-    assert_match "Connected to 127.0.0.1.\n220 ProFTPD Server (Homebrew-Test)", output
-  ensure
-    Process.kill "TERM", pid
-    Process.wait pid
+    with_test_process(sbin/"proftpd", "--config", testpath/"proftpd.conf", "--nodaemon") do
+      sleep 2
+      output = pipe_output(
+        "#{formula_opt_bin("inetutils")}/ftp --no-login --no-prompt --verbose",
+        "open 127.0.0.1 #{port}\nuser anonymous anonymous\nquit\n",
+        0,
+      )
+      assert_match "Connected to 127.0.0.1.\n220 ProFTPD Server (Homebrew-Test)", output
+    end
   end
 end
